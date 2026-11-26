@@ -1,0 +1,478 @@
+{
+  "name": "New YouTube ads of competitors to Slack (Apify)",
+  "nodes": [
+    {
+      "id": "a951ccc7-cb9a-56a3-8f10-0e264cd445eb",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        -340
+      ],
+      "parameters": {
+        "width": 520,
+        "height": 420,
+        "content": "## New YouTube ads of competitors to Slack\n\nEvery Monday at 07:00 this runs the Apify actor [pulsedata/youtube-ads-scraper](https://apify.com/pulsedata/youtube-ads-scraper) and posts the new YouTube ads to a Slack channel.\n\n### Setup\n1. Create a **Header Auth** credential named `Apify API token`: name `Authorization`, value `Bearer <your Apify token>` ([get the token](https://console.apify.com/settings/integrations)).\n2. Connect a **Slack** credential.\n3. Edit the **Settings** node: who to watch, the channel and the cost cap per run.\n4. Click **Test workflow** once, then activate it.\n\nThe actor bills per result on your Apify account. `maxCostUsd` stops a run at that amount."
+      }
+    },
+    {
+      "id": "53a20442-4bf1-505a-9eb8-bb05d1017efa",
+      "name": "Note: settings",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -340
+      ],
+      "parameters": {
+        "width": 420,
+        "height": 300,
+        "content": "### Settings\n`actorInput` is passed to the actor unchanged. Every field is documented on the [input page](https://apify.com/pulsedata/youtube-ads-scraper/input-schema).\n\nThis actor has no monitor mode: every run returns and charges all matching ads, and the Code node keeps the ones first shown in the last `newerThanDays` days. For a run that charges only new ads, use the Google Ads Transparency Center Scraper with `platform: YOUTUBE` and `onlyNewAds: true`."
+      }
+    },
+    {
+      "id": "fa65cb3d-4db3-53f9-a364-da91e0f694a0",
+      "name": "Note: run and wait",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        400,
+        -340
+      ],
+      "parameters": {
+        "width": 640,
+        "height": 300,
+        "content": "### Start the run and wait for it\nThe Apify API waits up to 60 seconds per request. Longer runs go through the **Wait** and **Check run** loop until the run is finished.\n\nA failed or aborted run stops the workflow with an error, so n8n's error workflow can alert you."
+      }
+    },
+    {
+      "id": "32ced1a4-42ce-5916-a1a1-ab8c8b8c6b64",
+      "name": "Note: post",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1080,
+        -340
+      ],
+      "parameters": {
+        "width": 520,
+        "height": 300,
+        "content": "### Read the results and post\n**Get results** reads the run's dataset. **Build message** turns up to 25 ads into one Slack message with a link to the full dataset. A week without new ads posts nothing.\n\nSwap the Slack node for Google Sheets, email or Notion if you prefer."
+      }
+    },
+    {
+      "id": "e662423e-fc91-5215-bc8b-f73f95bac55d",
+      "name": "Every Monday 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -500,
+        160
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "e9007ea8-044f-5ca0-858f-7a2b90622ad4",
+      "name": "Test workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -500,
+        360
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "e075c973-9fb5-5d40-b8c1-1114ac5142cd",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        260
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"actorInput\": {\n    \"queries\": [\n      \"duolingo.com\"\n    ],\n    \"format\": \"VIDEO\",\n    \"maxAdsPerQuery\": 300\n  },\n  \"slackChannel\": \"#competitor-ads\",\n  \"maxCostUsd\": 2,\n  \"newerThanDays\": 7\n}",
+        "options": {}
+      }
+    },
+    {
+      "id": "0ce50fb5-0f1c-5a77-a2cd-09525bc55945",
+      "name": "Start Apify run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        260
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/pulsedata~youtube-ads-scraper/runs",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {},
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "waitForFinish",
+              "value": "60"
+            },
+            {
+              "name": "maxTotalChargeUsd",
+              "value": "={{ $json.maxCostUsd }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.actorInput) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Apify API token"
+        }
+      }
+    },
+    {
+      "id": "1eb8c6b4-160d-5cfa-a514-1971b5e311a6",
+      "name": "Run finished?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        260
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c026a7d7-3a2f-5915-8fcf-47946cd2f907",
+              "leftValue": "={{ ['READY', 'RUNNING'].includes($json.data.status) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "7a35445f-7bcb-55e6-ba0c-035301eba8c1",
+      "name": "Wait 15 s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        700,
+        440
+      ],
+      "parameters": {
+        "amount": 15
+      },
+      "webhookId": "a741fe35-4890-54fa-980d-02c3b1a71c25"
+    },
+    {
+      "id": "37e4c7fc-0aee-5e0d-9a75-962124de125b",
+      "name": "Check run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        920,
+        440
+      ],
+      "parameters": {
+        "url": "=https://api.apify.com/v2/actor-runs/{{ $json.data.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {},
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "waitForFinish",
+              "value": "60"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Apify API token"
+        }
+      }
+    },
+    {
+      "id": "3fbfe9cc-6fb7-5181-a8e4-ef6491bec9ac",
+      "name": "Succeeded?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2d04cede-bd51-5893-8b11-0ace370dc1ed",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "SUCCEEDED",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "92ed28ce-b831-508a-92d5-7111f7393f0f",
+      "name": "Run failed",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        960,
+        260
+      ],
+      "parameters": {
+        "errorMessage": "=Apify run {{ $json.data.id }} ended with {{ $json.data.status }}: {{ $json.data.statusMessage }}"
+      }
+    },
+    {
+      "id": "0ae89b5f-2121-5746-9f2b-dca672cca567",
+      "name": "Get results",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        60
+      ],
+      "parameters": {
+        "url": "=https://api.apify.com/v2/datasets/{{ $json.data.defaultDatasetId }}/items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {},
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "clean",
+              "value": "true"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Apify API token"
+        }
+      }
+    },
+    {
+      "id": "c136dec4-a5f1-53e4-af2a-bf6c11bb8254",
+      "name": "Build message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        60
+      ],
+      "parameters": {
+        "jsCode": "// Builds one Slack message from all new ads. No ads means no output, so nothing is posted.\nconst s = $('Settings').first().json;\nconst datasetId = $('Succeeded?').first().json.data.defaultDatasetId;\nlet ads = $input.all().map(i => i.json).filter(a => a && Object.keys(a).length);\n// This actor has no monitor mode, so keep only ads first shown in the last N days.\nconst since = Date.now() - s.newerThanDays * 86400000;\nads = ads.filter(a => a.firstShown && Date.parse(a.firstShown) >= since);\nif (!ads.length) return [];\nconst fmt = a => `• ${a.advertiserName}: first shown ${(a.firstShown||'').slice(0,10)}, ${a.regionsShownIn || 'no regions listed'} <${a.youtubeUrl || a.url}|watch>`;\nconst lines = ads.slice(0, 25).map(fmt);\nconst more = ads.length > 25 ? `\\n...and ${ads.length - 25} more.` : '';\nconst text = `*${ads.length} new YouTube ads*\\n` + lines.join('\\n') + more +\n  `\\n<https://console.apify.com/storage/datasets/${datasetId}|All rows in Apify>`;\nreturn [{ json: { text, count: ads.length } }];\n"
+      }
+    },
+    {
+      "id": "70c75dd5-8cda-58bf-9489-974a54c4899a",
+      "name": "Post to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1420,
+        60
+      ],
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Settings').first().json.slackChannel }}",
+          "mode": "name"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {}
+      },
+      "credentials": {
+        "slackApi": {
+          "name": "Slack"
+        }
+      },
+      "webhookId": "f093c19f-81d5-551f-8e69-53cf961a281a"
+    }
+  ],
+  "connections": {
+    "Every Monday 07:00": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test workflow": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Start Apify run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Apify run": {
+      "main": [
+        [
+          {
+            "node": "Run finished?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run finished?": {
+      "main": [
+        [
+          {
+            "node": "Succeeded?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 15 s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 15 s": {
+      "main": [
+        [
+          {
+            "node": "Check run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check run": {
+      "main": [
+        [
+          {
+            "node": "Run finished?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Succeeded?": {
+      "main": [
+        [
+          {
+            "node": "Get results",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Run failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get results": {
+      "main": [
+        [
+          {
+            "node": "Build message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build message": {
+      "main": [
+        [
+          {
+            "node": "Post to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
