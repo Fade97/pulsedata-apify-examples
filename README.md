@@ -16,7 +16,7 @@ All examples were run against the Apify platform before they were added. None of
 
 ## Clay
 
-[clay/](clay/) has two copy-paste enrichment columns for Clay's **Run Apify Actor** enrichment: does a company run Google Ads, and does it run LinkedIn ads. One row per company, also for companies without ads.
+[clay/](clay/) has three copy-paste enrichment columns for Clay's **Run Apify Actor** enrichment: which of five ad libraries a company advertises in, does it run Google Ads, and does it run LinkedIn ads. One row per company, also for companies without ads.
 
 ## Quick start
 
@@ -31,6 +31,7 @@ For n8n, import the JSON file from an actor folder and follow the setup note ins
 
 ### Competitor ad research
 
+- [Ad Library Checker](https://apify.com/pulsedata/ad-library-checker): one row per company that says whether it runs ads on Google, Meta, LinkedIn, Snapchat and Microsoft, with counts per platform.
 - [Google Ads Transparency Center Scraper](https://apify.com/pulsedata/google-ads-transparency-scraper): all Google ads of a competitor by domain, name or advertiser ID.
 - [YouTube Ads Scraper](https://apify.com/pulsedata/youtube-ads-scraper): the YouTube video ads a brand runs, with video IDs.
 - [Facebook Ad Library Scraper](https://apify.com/pulsedata/facebook-ad-library-scraper): Facebook and Instagram ads from the Meta Ad Library.
