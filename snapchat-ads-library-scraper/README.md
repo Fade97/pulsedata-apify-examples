@@ -66,6 +66,7 @@ The run starts with the Apify API's 60-second wait. Longer runs go through a Wai
 
 - Store page: https://apify.com/pulsedata/snapchat-ads-library-scraper
 - All input fields: https://apify.com/pulsedata/snapchat-ads-library-scraper/input-schema
+- Weekly new ads of a competitor (`onlyNewAds`): https://apify.com/pulsedata/snapchat-ads-library-scraper, section "Monitor a competitor's new Snapchat ads weekly"
 - Example pages with ready inputs: https://apify.com/pulsedata/snapchat-ads-library-scraper/examples
 - Related actors: [facebook-ad-library-scraper](https://apify.com/pulsedata/facebook-ad-library-scraper), [google-ads-transparency-scraper](https://apify.com/pulsedata/google-ads-transparency-scraper), [linkedin-ad-library-scraper](https://apify.com/pulsedata/linkedin-ad-library-scraper)
 

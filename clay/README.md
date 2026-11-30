@@ -117,6 +117,7 @@ For thousands of companies, one run with all domains is cheaper than one run per
 ## Links
 
 - [Ad Library Checker on the Apify Store](https://apify.com/pulsedata/ad-library-checker)
+- [Example page: check if a company runs ads on Google, Meta and LinkedIn](https://apify.com/pulsedata/ad-library-checker/examples/check-if-a-company-runs-ads-on-google-meta-linkedin)
 - [Example page: check which companies run Google Ads](https://apify.com/pulsedata/google-ads-transparency-scraper/examples/check-which-companies-run-google-ads)
 - [Example page: check which competitors run LinkedIn ads](https://apify.com/pulsedata/linkedin-ad-library-scraper/examples/check-which-competitors-run-linkedin-ads)
 

@@ -4,6 +4,11 @@ Code and workflow examples for the [PulseData actors on the Apify Store](https:/
 
 All examples were run against the Apify platform before they were added. None of the files contains an API token; you pass your own as `APIFY_TOKEN` or as an n8n credential. The actors bill per result to your Apify account, and the test inputs are capped at 20 results.
 
+## Start here: the two jobs
+
+- **Which ad platforms does a company advertise on?** [Ad Library Checker](https://apify.com/pulsedata/ad-library-checker) takes a list of domains or names and returns one row per company with yes or no, ad count and newest ads on Google, Meta, LinkedIn, Snapchat and Microsoft Bing. $0.01 per company. Ready input: [Check if a company runs ads on Google, Meta and LinkedIn](https://apify.com/pulsedata/ad-library-checker/examples/check-if-a-company-runs-ads-on-google-meta-linkedin). The [Clay recipes](clay/) use it.
+- **Get a competitor's new ads every week.** Monitor mode (`onlyNewAds`) on the ad scrapers returns and charges only the ads that are new since the last run. Ready inputs: [new Google ads of a competitor every week](https://apify.com/pulsedata/google-ads-transparency-scraper/examples/new-google-ads-of-a-competitor-weekly) and [new Facebook ads of a competitor](https://apify.com/pulsedata/facebook-ad-library-scraper/examples/track-new-facebook-ads-of-a-competitor). The n8n workflows below post those new ads to Slack.
+
 ## Examples in this repository
 
 | Actor | What it returns | n8n workflow |

@@ -65,6 +65,7 @@ The run starts with the Apify API's 60-second wait. Longer runs go through a Wai
 
 - Store page: https://apify.com/pulsedata/facebook-ad-library-scraper
 - All input fields: https://apify.com/pulsedata/facebook-ad-library-scraper/input-schema
+- Weekly new ads of a competitor, ready task for the n8n workflow: https://apify.com/pulsedata/facebook-ad-library-scraper/examples/track-new-facebook-ads-of-a-competitor
 - Example pages with ready inputs: https://apify.com/pulsedata/facebook-ad-library-scraper/examples
 - Related actors: [google-ads-transparency-scraper](https://apify.com/pulsedata/google-ads-transparency-scraper), [linkedin-ad-library-scraper](https://apify.com/pulsedata/linkedin-ad-library-scraper), [snapchat-ads-library-scraper](https://apify.com/pulsedata/snapchat-ads-library-scraper)
 

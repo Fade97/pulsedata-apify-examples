@@ -80,6 +80,7 @@ The workflow strips `https://`, `www.` and paths from the domain column and remo
 
 - Store page: https://apify.com/pulsedata/google-ads-transparency-scraper
 - All input fields: https://apify.com/pulsedata/google-ads-transparency-scraper/input-schema
+- Weekly new ads of a competitor, ready task for the n8n workflow: https://apify.com/pulsedata/google-ads-transparency-scraper/examples/new-google-ads-of-a-competitor-weekly
 - Example pages with ready inputs: https://apify.com/pulsedata/google-ads-transparency-scraper/examples
 - Related actors: [youtube-ads-scraper](https://apify.com/pulsedata/youtube-ads-scraper), [facebook-ad-library-scraper](https://apify.com/pulsedata/facebook-ad-library-scraper), [linkedin-ad-library-scraper](https://apify.com/pulsedata/linkedin-ad-library-scraper)
 
